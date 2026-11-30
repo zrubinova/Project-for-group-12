@@ -1,17 +1,74 @@
 # Work plan – Group 12 (Wikipedia RAG)
 
-## Setup (everyone)
+## Setup
 
-```bash
-brew install ollama && brew services start ollama && ollama pull phi3:mini
-uv sync          # creates .venv with Python 3.12 and all packages
+You need three things: **Git**, **uv** (installs Python 3.12 and all packages for you,
+so you do not need to install Python yourself) and **Ollama** (runs the Phi-3 model).
+
+### Windows (PowerShell)
+
+```powershell
+winget install --id Git.Git -e
+winget install --id astral-sh.uv -e
+winget install --id Ollama.Ollama -e
 ```
 
-Run any script with `uv run <script>`. In every new script, `import wikirag` must come
-**before** `faiss` / `torch` (macOS OpenMP fix, see `src/wikirag/__init__.py`).
+If `winget` is not available, use the installers instead: <https://git-scm.com/download/win>,
+<https://docs.astral.sh/uv/getting-started/installation/> and <https://ollama.com/download/windows>.
 
-Data never goes into git (`data/` is ignored). Share `data/chunks_*.parquet`,
-`data/index_*.faiss` and `data/eval/` through the shared drive.
+Close and reopen PowerShell so the new commands are found. Ollama starts by itself in
+the background after installing (llama icon in the system tray). Then:
+
+```powershell
+git clone https://github.com/zrubinova/Project-for-group-12.git
+cd Project-for-group-12
+ollama pull phi3:mini      # ~2.3 GB
+uv sync                    # creates .venv with Python 3.12 and all packages
+```
+
+### macOS
+
+```bash
+brew install uv ollama
+brew services start ollama   # keeps the Ollama server running in the background
+git clone https://github.com/zrubinova/Project-for-group-12.git
+cd Project-for-group-12
+ollama pull phi3:mini
+uv sync
+```
+
+### Check that it works (both systems)
+
+```
+ollama run phi3:mini "What is the capital of Luxembourg?"
+uv run python -c "import wikirag, faiss, torch, polars; print('ok')"
+```
+
+### Notes
+
+- Run any script with `uv run <script>`, e.g. `uv run pipeline/01_prepare_data.py`. Same command on Windows and macOS.
+- In every new script, `import wikirag` must come **before** `faiss` / `torch`
+  (needed on macOS, harmless on Windows – see `src/wikirag/__init__.py`).
+- **Embedding speed:** on Windows, `uv sync` installs the CPU-only version of PyTorch,
+  so embedding the 1M corpus would take many hours. **Windows users should copy the
+  finished data files from the shared drive instead of running `02_embed_index.py`.**
+  Running `01_prepare_data.py --max-size 10k` and embedding 10k on CPU is fine (a few minutes).
+  Asking questions (one embedding per question) is fast on any laptop.
+- Phi-3 on a laptop CPU takes several seconds per answer; on a laptop with an NVIDIA
+  GPU, Ollama uses it automatically.
+
+### Data files
+
+Data never goes into git (`data/` is ignored). Copy the `data/` folder from the shared
+drive into the project folder so that the paths look like this:
+
+```
+Project-for-group-12/data/chunks_10k.parquet
+Project-for-group-12/data/index_10k_flat.faiss
+Project-for-group-12/data/eval/test_questions.parquet
+```
+
+For development the 10k files (~35 MB) are enough; the 1M index is ~1.5 GB per index type.
 
 ## Shared contract – agree before changing
 

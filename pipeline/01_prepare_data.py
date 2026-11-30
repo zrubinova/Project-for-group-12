@@ -188,7 +188,7 @@ def main() -> None:
 
     # Shuffle once with a fixed seed; every size is then a prefix -> nested corpora.
     wiki = (
-        pl.read_parquet(INTERIM_DIR / "wiki_chunks" / "*.parquet")
+        pl.read_parquet((INTERIM_DIR / "wiki_chunks" / "*.parquet").as_posix())
         .sample(fraction=1.0, shuffle=True, seed=SEED)
         .head(needed)
     )
