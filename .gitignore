@@ -1,1 +1,14 @@
 .DS_Store
+~$*
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Data and build outputs (share via drive, never commit)
+data/
+*.parquet
+*.faiss
+*.npy
