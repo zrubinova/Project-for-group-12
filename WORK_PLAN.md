@@ -103,8 +103,15 @@ Then set `DEFAULT_NPROBE` in `config.py` and write the "scaling beyond the demo"
 
 ## Member 2 – RAG engine and CLI
 
-Code in `src/wikirag/rag.py`; `pipeline/03_rag_engine.py` runs threshold calibration; `cli.py` is the demo.
-See the docstrings in those files.
+Done (first version): `src/wikirag/rag.py` (prompt, Phi-3 call, citation parser, `answer()`),
+`pipeline/03_rag_engine.py` (threshold calibration on dev → `SIM_THRESHOLD = 0.49`) and `cli.py`:
+
+```
+uv run cli.py "How many general principles does the Social Charter declare?"
+uv run cli.py            # interactive
+```
+
+Open: improve refusals on unanswerable questions (Phi-3 rarely says "I don't know"; see the PR).
 
 ## Member 3 – baselines, evaluation, charts
 

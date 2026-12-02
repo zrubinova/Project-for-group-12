@@ -43,6 +43,10 @@ TOP_K = 5
 
 # --- LLM --------------------------------------------------------------------
 OLLAMA_MODEL = "phi3:mini"
+# Refuse without calling the LLM when the best chunk's cosine similarity is below this.
+# Set from the dev set by pipeline/03_rag_engine.py: keeps 98% of answerable dev
+# questions and refuses 7% of unanswerable ones (results/threshold_summary.csv).
+SIM_THRESHOLD = 0.49
 
 # --- Evaluation sets --------------------------------------------------------
 N_TEST_QUESTIONS = 1000
