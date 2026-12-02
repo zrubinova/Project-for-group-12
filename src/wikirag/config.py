@@ -37,8 +37,8 @@ EMBED_FP16 = True        # half precision on the GPU (~1.7x faster on Apple M4);
 EMBED_BATCH = 128
 INDEX_KINDS = ("flat", "ivf")
 DEFAULT_SIZE = "1m"
-DEFAULT_INDEX = "ivf"
-DEFAULT_NPROBE = 16      # update after running 02b_benchmark_index.py
+DEFAULT_INDEX = "flat"    # at 1M, exact search is 42 ms - negligible next to the LLM; IVF matters at full-Wikipedia scale
+DEFAULT_NPROBE = 64      # IVF at 1M: 93% of exact top-5, 1.4 ms vs 42 ms (results/retrieval_bench.csv)
 TOP_K = 5
 
 # --- LLM --------------------------------------------------------------------
