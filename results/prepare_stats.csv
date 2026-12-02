@@ -1,0 +1,4 @@
+size,chunks,squad_chunks,wiki_chunks,chunk_seconds,avg_words,parquet_mb,peak_rss_mb,chunk_words,chunk_overlap
+10k,10000,1204,8796,2.13,142.3,3.7,1685,150,25
+100k,100000,1204,98796,3.74,144.3,36.9,1685,150,25
+1m,1000000,1204,998796,34.41,144.6,370.4,1685,150,25
