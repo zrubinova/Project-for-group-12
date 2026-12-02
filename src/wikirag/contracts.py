@@ -26,3 +26,4 @@ class Result:
     citations: list[int] = field(default_factory=list)  # chunk_ids the answer cites
     hits: list[Hit] = field(default_factory=list)       # passages that were shown to the LLM
     latency_s: float = 0.0                             # wall time for the whole answer() call
+    raw: str = ""                                      # the LLM's unparsed reply (for debugging)
