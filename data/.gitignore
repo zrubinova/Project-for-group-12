@@ -1,0 +1,4 @@
+
+chunks_1m.parquet
+*.faiss
+raw/
