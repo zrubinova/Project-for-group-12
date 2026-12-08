@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "split": "test",
+  "size": "100k",
+  "index": "ivf",
+  "systems": [
+    "A",
+    "B"
+  ],
+  "threshold": 0.49,
+  "nprobe": 64,
+  "k": 5,
+  "model": "phi3:mini",
+  "question_ids": [
+    "57268d2ddd62a815002e894f",
+    "5728f50baf94a219006a9e56",
+    "5a67d87ef038b7001ab0c48c",
+    "5a8913713b2508001a72a4a1"
+  ],
+  "inputs": {
+    "C:\\Users\\admin\\Documents\\Big_D\\data\\eval\\test_questions.parquet": "2805f73b7da78966c8221d4617ab71bc8569ec63b93a72981d39e8575d283f00",
+    "C:\\Users\\admin\\Documents\\Big_D\\data\\chunks_100k.parquet": "408061498e124963a91a5f9f64b6dc70171ccc3c8d5b42803a95be7ef0053a2b",
+    "C:\\Users\\admin\\Documents\\Big_D\\data\\bm25_100k\\data.csc.index.npy": "04eb1738cc75eb0f15f2af5f8de74968fd4f88889c9ea2ccf6a3c4513880eb34",
+    "C:\\Users\\admin\\Documents\\Big_D\\data\\bm25_100k\\indices.csc.index.npy": "96b960104221fa6f3282ecab9268d527dddf20a18358a385c1d22f3bc3bc58e5",
+    "C:\\Users\\admin\\Documents\\Big_D\\data\\bm25_100k\\indptr.csc.index.npy": "b41f75c4db6106f709187c397ae8ce51eb66bcf6652852ddd63fe6585c7e3c2d",
+    "C:\\Users\\admin\\Documents\\Big_D\\data\\bm25_100k\\params.index.json": "f965d8d2da67643676c80defceb0ba3a14e5eb73df36d8b506d468e7ccccc076",
+    "C:\\Users\\admin\\Documents\\Big_D\\data\\bm25_100k\\vocab.index.json": "6877704e9b0e345fbe5d22e85625e4c46d4f7d7e1678073aba1b1c451f6436fb"
+  },
+  "source": {
+    "__init__.py": "a81d7e4edec83341841a87bc5775f8a93c4b6813ed05de9e7e7c33b60249fe02",
+    "baselines.py": "452fe229e350f016c1c31cb7517492d90ddfdddde35a295092a60fe9887fb2f6",
+    "chunking.py": "883a948f95391789a0a9dd0c487b538cca0831ac180479d8b41d932b08af85a8",
+    "config.py": "576a7b174cfeb830baed6d2838e75370bae824910747338867c5bbf8e34e91e5",
+    "contracts.py": "db795d26323e060480959dcdb7dd0edc79e87d8d63e49d4dcce97e4b98aa7e71",
+    "measure.py": "5fb68ee70dfa73bdb1c36ea7708ba1852b67c590b144a83e60398fb3ca67148a",
+    "metrics.py": "c2185d38968ab2b6e2d5b700102f65c7a4627cd9ca6013abfdc3aa82e214217c",
+    "rag.py": "a3bfd2ee30637ce6ff440647c2e696c5a9e844f5744c35cbb2a42f8b2cba1cf2",
+    "retrieval.py": "ccdbbff559414bc11649f6d34b7c957b04e4c24a881c3dfd3f8d14632cf0f072"
+  },
+  "runner_sha256": "c7326b1843e4f92676e3cb6968fed5d1b3d22996e8e24aa0f867e13137586065"
+}

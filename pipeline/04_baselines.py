@@ -1,28 +1,11 @@
-"""Step 4 (Member 3): baseline Systems A and B. STUB, to be implemented.
-
-Must expose:
-    answer_llm_only(question: str) -> wikirag.contracts.Result     # System A
-    answer_bm25(question: str) -> wikirag.contracts.Result         # System B
-
-System A: Phi-3 with no passages, same "short answer or I don't know" instruction.
-System B: bm25s over data/chunks_1m.parquet (top 5), then call
-          wikirag.rag.answer_from_hits(question, hits) - the same prompt and parser as
-          System C, so that only the retriever differs. Build Hit objects from the BM25 results.
-System A: call wikirag.rag.answer_from_hits(question, []) with no passages, or write a
-          variant of SYSTEM_PROMPT without passages (keep the same answer format).
-
-Put the real code in src/wikirag/baselines.py so 05_evaluate.py can import it
-(a file name starting with a digit cannot be imported); use this script to build
-and save the BM25 index.
-"""
-
+"""Build the keyword-search index once before evaluating System B."""
+import argparse
 import wikirag  # noqa: F401
-from wikirag.contracts import Result
+from wikirag.baselines import build_bm25
+from wikirag.config import DEFAULT_SIZE, SIZES
 
-
-def answer_llm_only(question: str) -> Result:
-    raise NotImplementedError
-
-
-def answer_bm25(question: str) -> Result:
-    raise NotImplementedError
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--size", choices=SIZES, default=DEFAULT_SIZE)
+    args = parser.parse_args()
+    build_bm25(args.size)

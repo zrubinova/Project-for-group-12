@@ -1,10 +1,11 @@
 """Shared paths and constants. Every script imports from here, so change values in one place only."""
 
 import hashlib
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = ROOT / "data"
+DATA_DIR = Path(os.environ.get("WIKIRAG_DATA_DIR", ROOT / "data")).resolve()
 RAW_DIR = DATA_DIR / "raw"
 INTERIM_DIR = DATA_DIR / "interim"
 EMB_DIR = DATA_DIR / "embeddings"
@@ -85,3 +86,7 @@ def torch_device() -> str:
     if torch.cuda.is_available():
         return "cuda"
     return "cpu"
+
+
+def bm25_path(size: str) -> Path:
+    return DATA_DIR / f"bm25_{size}"
