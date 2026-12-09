@@ -7,6 +7,21 @@ passages. The assistant is prompted to cite sources and refuse when evidence is 
 - Pipeline scripts: `pipeline/01_…` to `pipeline/05_…`, run with `uv run`
 - Shared code: `src/wikirag/`
 
+## Terminal demo: short vs. detailed answers
+
+By default `cli.py` returns a short phrase (the style the evaluation scores). Add `--detailed`
+(or `-d`) for a longer, multi-sentence answer, still grounded only in the retrieved passages:
+
+```bash
+uv run cli.py "Who was Bosman?"              # short answer
+uv run cli.py --detailed "Who was Bosman?"   # detailed answer (slower: more tokens generated)
+```
+
+Detailed mode uses its own prompt and token limit (`DETAILED_SYSTEM_PROMPT`,
+`DETAILED_MAX_TOKENS` in `src/wikirag/rag.py`). It is opt-in and never used by the
+evaluation pipeline, so the saved A/B/C results are unaffected. If the passages only contain
+a bare fact, the answer stays short: the model cannot add what the passages do not say.
+
 ## Baselines and evaluation (Member 3)
 
 The implementation is on a branch based on Member 2's RAG engine. System A uses

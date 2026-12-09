@@ -4,6 +4,7 @@
     uv run cli.py                          # interactive: type questions, empty line to quit
     uv run cli.py --size 100k --index ivf "..."
     uv run cli.py --show-passages "..."    # also print the retrieved passages
+    uv run cli.py --detailed "..."         # longer, more detailed answer (3-6 sentences)
 
 Needs Ollama running with phi3:mini (see WORK_PLAN.md).
 """
@@ -20,13 +21,20 @@ from wikirag.rag import REFUSAL, answer
 
 def show(question: str, args: argparse.Namespace) -> None:
     try:
-        r = answer(question, size=args.size, index=args.index, threshold=args.threshold)
+        r = answer(question, size=args.size, index=args.index, threshold=args.threshold,
+                   detailed=args.detailed)
     except Exception as e:  # most often: Ollama is not running
         print(f"Error: {e}\nIs Ollama running? Try: ollama run phi3:mini \"hi\"", file=sys.stderr)
         return
 
     print()
-    print(f"Answer: {REFUSAL if r.refused else r.answer}")
+    if r.refused:
+        print(f"Answer: {REFUSAL}")
+    elif args.detailed:
+        print("Answer:")
+        print(textwrap.indent(textwrap.fill(r.answer, 100, replace_whitespace=False), "  "))
+    else:
+        print(f"Answer: {r.answer}")
     if r.refused and r.hits and r.hits[0].score < args.threshold:
         print("        (no Wikipedia passage matched the question well enough)")
     by_id = {h.chunk_id: h for h in r.hits}
@@ -53,6 +61,8 @@ def main() -> None:
     ap.add_argument("--index", choices=["flat", "ivf"], default=DEFAULT_INDEX)
     ap.add_argument("--threshold", type=float, default=SIM_THRESHOLD)
     ap.add_argument("--show-passages", action="store_true")
+    ap.add_argument("--detailed", "-d", action="store_true",
+                    help="give a longer, more detailed answer (slower, still grounded in the passages)")
     args = ap.parse_args()
 
     if args.question:

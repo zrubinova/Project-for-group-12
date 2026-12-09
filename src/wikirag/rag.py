@@ -46,14 +46,32 @@ Answer: <short answer>
 Sources: [<number>], [<number>]"""
 
 
-@lru_cache(maxsize=1)
-def llm() -> Ollama:
+# Opt-in "detailed" mode (cli.py --detailed). Same grounding rules, but a full explanation
+# instead of a short phrase. The evaluation pipeline never uses it: it keeps SYSTEM_PROMPT.
+DETAILED_SYSTEM_PROMPT = """You answer questions using ONLY the numbered Wikipedia passages you are given.
+
+Rules:
+1. Use only facts stated in the passages. Never use your own knowledge.
+2. If the passages do not clearly answer the question, reply exactly: Answer: I don't know
+3. Give a detailed answer of 3 to 6 sentences: state the direct answer first, then add the relevant context, background and supporting details found in the passages. Do not add anything the passages do not say.
+4. After the answer, list the numbers of the passages you used.
+
+Reply in exactly this format and nothing else:
+Answer: <detailed answer>
+Sources: [<number>], [<number>]"""
+
+SHORT_MAX_TOKENS = 64
+DETAILED_MAX_TOKENS = 400
+
+
+@lru_cache(maxsize=2)
+def llm(max_tokens: int = SHORT_MAX_TOKENS) -> Ollama:
     return Ollama(
         model=OLLAMA_MODEL,
         temperature=0.0,
         request_timeout=180.0,
         context_window=4096,
-        additional_kwargs={"seed": 0, "num_predict": 64},  # answers are short; cap runaway output
+        additional_kwargs={"seed": 0, "num_predict": max_tokens},  # cap runaway output
     )
 
 
@@ -66,22 +84,32 @@ def build_messages(question: str, hits: list[Hit], system_prompt: str = SYSTEM_P
 _REFUSAL_RE = re.compile(r"\b(i\s+(?:don'?t|do\s+not)\s+know|not\s+(?:mentioned|stated|provided|given)|"
                          r"(?:passages|context)\s+do(?:es)?\s+not)", re.IGNORECASE)
 _ANSWER_RE = re.compile(r"answer\s*:\s*(.*?)(?:\n|sources?\s*:|$)", re.IGNORECASE | re.DOTALL)
+_ANSWER_LONG_RE = re.compile(r"answer\s*:\s*(.*?)(?:\n\s*sources?\s*:|$)", re.IGNORECASE | re.DOTALL)
 _SOURCES_RE = re.compile(r"sources?\s*:(.*)", re.IGNORECASE | re.DOTALL)
 _CITE_RE = re.compile(r"\[(\d+)\]")
 
 
-def parse_response(text: str, hits: list[Hit]) -> tuple[str, bool, list[int]]:
+def parse_response(text: str, hits: list[Hit], detailed: bool = False) -> tuple[str, bool, list[int]]:
     """Return (answer, refused, cited chunk_ids) from the raw LLM reply.
 
     Tolerant of small format slips: missing "Answer:" label, sources written inline,
     curly apostrophes. Citation numbers that do not match a passage are dropped.
     """
     text = text.replace("’", "'").strip()
-    m = _ANSWER_RE.search(text)
-    ans = (m.group(1) if m else text.split("\n")[0]).strip()
-    ans = _CITE_RE.sub("", ans).strip().strip(".").strip()
+    if detailed:
+        # Multi-sentence answer: keep everything between "Answer:" and "Sources:".
+        m = _ANSWER_LONG_RE.search(text)
+        ans = (m.group(1) if m else text).strip()
+        ans = re.sub(r"[ \t]*\[\d+\]", "", ans).strip()
+        # A long answer may legitimately say "not mentioned"; only judge its opening.
+        refused = not ans or bool(_REFUSAL_RE.search(ans[:60]))
+    else:
+        m = _ANSWER_RE.search(text)
+        ans = (m.group(1) if m else text.split("\n")[0]).strip()
+        ans = _CITE_RE.sub("", ans).strip().strip(".").strip()
+        refused = not ans or bool(_REFUSAL_RE.search(ans))
 
-    if not ans or _REFUSAL_RE.search(ans):
+    if refused:
         return "", True, []
 
     src = _SOURCES_RE.search(text)
@@ -93,11 +121,13 @@ def parse_response(text: str, hits: list[Hit]) -> tuple[str, bool, list[int]]:
     return ans, False, cited
 
 
-def answer_from_hits(question: str, hits: list[Hit]) -> Result:
+def answer_from_hits(question: str, hits: list[Hit], detailed: bool = False) -> Result:
     """Steps 3-5: prompt the LLM with these passages and parse its reply."""
     t = time.perf_counter()
-    reply = llm().chat(build_messages(question, hits)).message.content or ""
-    ans, refused, cited = parse_response(reply, hits)
+    prompt, max_tokens = ((DETAILED_SYSTEM_PROMPT, DETAILED_MAX_TOKENS) if detailed
+                          else (SYSTEM_PROMPT, SHORT_MAX_TOKENS))
+    reply = llm(max_tokens).chat(build_messages(question, hits, prompt)).message.content or ""
+    ans, refused, cited = parse_response(reply, hits, detailed)
     return Result(answer=ans, refused=refused, citations=cited, hits=hits,
                   latency_s=time.perf_counter() - t, raw=reply)
 
@@ -108,6 +138,7 @@ def answer(
     index: str = DEFAULT_INDEX,
     threshold: float = SIM_THRESHOLD,
     k: int = TOP_K,
+    detailed: bool = False,
 ) -> Result:
     """System C: retrieve, apply the similarity threshold, then ask the LLM."""
     t = time.perf_counter()
@@ -117,6 +148,6 @@ def answer(
         # Nothing in Wikipedia matches well enough: refuse without calling the LLM.
         return Result(answer="", refused=True, hits=hits, latency_s=time.perf_counter() - t,
                       raw="(refused by similarity threshold)")
-    result = answer_from_hits(question, hits)
+    result = answer_from_hits(question, hits, detailed)
     result.latency_s = time.perf_counter() - t
     return result
