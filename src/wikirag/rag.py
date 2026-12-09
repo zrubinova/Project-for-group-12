@@ -30,7 +30,6 @@ from wikirag.config import (
     TOP_K,
 )
 from wikirag.contracts import Hit, Result
-from wikirag.retrieval import retrieve
 
 REFUSAL = "I don't know"
 
@@ -112,6 +111,7 @@ def answer(
 ) -> Result:
     """System C: retrieve, apply the similarity threshold, then ask the LLM."""
     t = time.perf_counter()
+    from wikirag.retrieval import retrieve
     hits = retrieve(question, k=k, size=size, index=index)
     if not hits or hits[0].score < threshold:
         # Nothing in Wikipedia matches well enough: refuse without calling the LLM.

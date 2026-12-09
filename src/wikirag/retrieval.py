@@ -9,10 +9,11 @@ then cached, so repeated calls only cost one query embedding plus one search.
 
 from functools import lru_cache
 
-import faiss
 import numpy as np
 import polars as pl
 from sentence_transformers import SentenceTransformer
+# Load the scientific stack before FAISS to avoid Windows native-loader stalls.
+import faiss
 
 from wikirag.config import (
     DEFAULT_INDEX,
