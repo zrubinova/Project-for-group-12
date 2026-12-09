@@ -1,11 +1,10 @@
 """Shared paths and constants. Every script imports from here, so change values in one place only."""
 
 import hashlib
-import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = Path(os.environ.get("WIKIRAG_DATA_DIR", ROOT / "data")).resolve()
+DATA_DIR = ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"
 INTERIM_DIR = DATA_DIR / "interim"
 EMB_DIR = DATA_DIR / "embeddings"
@@ -44,13 +43,10 @@ TOP_K = 5
 
 # --- LLM --------------------------------------------------------------------
 OLLAMA_MODEL = "phi3:mini"
-<<<<<<< HEAD
 # Refuse without calling the LLM when the best chunk's cosine similarity is below this.
 # Set from the dev set by pipeline/03_rag_engine.py: keeps 98% of answerable dev
 # questions and refuses 7% of unanswerable ones (results/threshold_summary.csv).
 SIM_THRESHOLD = 0.49
-=======
->>>>>>> 7047b61fb041a1de592d5fa83a7c54aec5aec50f
 
 # --- Evaluation sets --------------------------------------------------------
 N_TEST_QUESTIONS = 1000
@@ -89,7 +85,3 @@ def torch_device() -> str:
     if torch.cuda.is_available():
         return "cuda"
     return "cpu"
-
-
-def bm25_path(size: str) -> Path:
-    return DATA_DIR / f"bm25_{size}"

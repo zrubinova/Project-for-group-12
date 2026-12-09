@@ -103,7 +103,6 @@ Then set `DEFAULT_NPROBE` in `config.py` and write the "scaling beyond the demo"
 
 ## Member 2 – RAG engine and CLI
 
-<<<<<<< HEAD
 Done (first version): `src/wikirag/rag.py` (prompt, Phi-3 call, citation parser, `answer()`),
 `pipeline/03_rag_engine.py` (threshold calibration on dev → `SIM_THRESHOLD = 0.49`) and `cli.py`:
 
@@ -113,10 +112,6 @@ uv run cli.py            # interactive
 ```
 
 Open: improve refusals on unanswerable questions (Phi-3 rarely says "I don't know"; see the PR).
-=======
-Code in `src/wikirag/rag.py`; `pipeline/03_rag_engine.py` runs threshold calibration; `cli.py` is the demo.
-See the docstrings in those files.
->>>>>>> 7047b61fb041a1de592d5fa83a7c54aec5aec50f
 
 ## Member 3 – baselines, evaluation, charts
 
