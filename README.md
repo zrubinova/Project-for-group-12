@@ -1,7 +1,7 @@
 # Big Data project for group 12
 
 Grounded question answering over Wikipedia with RAG. Answers come only from Wikipedia
-passages, cite their source articles, and say "I don't know" otherwise.
+passages. The assistant is prompted to cite sources and refuse when evidence is insufficient.
 
 - Setup, the shared data contract and who does what: [WORK_PLAN.md](WORK_PLAN.md)
 - Pipeline scripts: `pipeline/01_…` to `pipeline/05_…`, run with `uv run`
@@ -14,10 +14,10 @@ Phi-3 without passages. System B uses BM25 and imports the same prompt and parse
 as System C. The cosine threshold applies only to C; BM25 scores use another scale.
 
 Run from the repository root after installing dependencies with `uv sync`.
-Data normally lives in `data/`. To use the supplied external folder in PowerShell:
+Data normally lives in `data/`. Obtain `chunks_1m.parquet`, `index_1m_flat.faiss` and `eval/test_questions.parquet` from the team data folder for the 1M run. For threshold calibration, also obtain `eval/dev_questions.parquet`. Install Ollama and run `ollama pull phi3:mini`. The following example uses an external data folder and assumes the 100k corpus and IVF index are available:
 
 ```powershell
-$env:WIKIRAG_DATA_DIR = "C:/Users/admin/Documents/Big_D/data"
+$env:WIKIRAG_DATA_DIR = "C:/path/to/shared/data"
 uv run pipeline/04_baselines.py --size 100k
 uv run pipeline/05_evaluate.py --size 100k --index ivf --limit 50 --output results/smoke_100k
 uv run pipeline/06_charts.py results/smoke_100k
@@ -28,8 +28,8 @@ BM25 index, and omit `--limit`:
 
 ```powershell
 uv run pipeline/04_baselines.py --size 1m
-uv run pipeline/05_evaluate.py --size 1m --index flat --output results/final_1m
-uv run pipeline/06_charts.py results/final_1m
+uv run pipeline/05_evaluate.py --size 1m --index flat --output results/reproduction_1m
+uv run pipeline/06_charts.py results/reproduction_1m
 ```
 
 Repeat the exact evaluation command after an interruption. Every completed answer
@@ -78,5 +78,4 @@ test subset (25 answerable, 25 unanswerable) completed for each of A/B/C using t
 100k corpus and IVF for C. All 150 predictions are saved in
 `results/smoke_abc_100k/`; repeating the command produced no duplicate records.
 These are smoke-test results, not the final 1M/1,000-question evaluation.
-The supplied local folder is missing `chunks_1m.parquet` and
-`index_1m_flat.faiss` needed for the documented final experiment.
+The full evaluation is complete. See the [final report](REPORT.md), [results](results/final_1m/eval_summary.csv), and [demo guide](DEMO.md).
