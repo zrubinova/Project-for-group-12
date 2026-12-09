@@ -1,0 +1,49 @@
+embedding 1,000,000 chunks from chunks_1m.parquet
+  loaded sentence-transformers/all-MiniLM-L6-v2 on mps:0 (fp16=True)
+  part 0 [0, 10,000) 61.6s (162 chunks/s)
+  part 1 [10,000, 50,000) 231.0s (173 chunks/s)
+  part 2 [50,000, 100,000) 311.1s (161 chunks/s)
+  part 3 [100,000, 150,000) 287.3s (174 chunks/s)
+  part 4 [150,000, 200,000) 304.5s (164 chunks/s)
+  part 5 [200,000, 250,000) 328.8s (152 chunks/s)
+  part 6 [250,000, 300,000) 330.0s (152 chunks/s)
+  part 7 [300,000, 350,000) 321.7s (155 chunks/s)
+  part 8 [350,000, 400,000) 348.5s (143 chunks/s)
+  part 9 [400,000, 450,000) 347.6s (144 chunks/s)
+  part 10 [450,000, 500,000) 320.6s (156 chunks/s)
+  part 11 [500,000, 550,000) 318.5s (157 chunks/s)
+  part 12 [550,000, 600,000) 295.9s (169 chunks/s)
+  part 13 [600,000, 650,000) 293.8s (170 chunks/s)
+  part 14 [650,000, 700,000) 295.2s (169 chunks/s)
+  part 15 [700,000, 750,000) 294.4s (170 chunks/s)
+  part 16 [750,000, 800,000) 295.7s (169 chunks/s)
+  part 17 [800,000, 850,000) 291.4s (172 chunks/s)
+  part 18 [850,000, 900,000) 275.3s (182 chunks/s)
+  part 19 [900,000, 950,000) 271.6s (184 chunks/s)
+  part 20 [950,000, 1,000,000) 292.2s (171 chunks/s)
+  index_10k_flat.faiss: 0.0s, 14.6 MB
+  index_10k_ivf.faiss: 0.2s, 15.1 MB
+  index_100k_flat.faiss: 0.1s, 146.5 MB
+  index_100k_ivf.faiss: 2.3s, 149.1 MB
+  index_1m_flat.faiss: 1.5s, 1464.8 MB
+  index_1m_ivf.faiss: 26.3s, 1478.4 MB
+done.
+embed exit 0
+500 answerable test questions
+   10k flat    R@5=0.842  overlap=1.000  p50=0.40ms  p95=0.47ms
+   10k ivf/1   R@5=0.516  overlap=0.571  p50=0.02ms  p95=0.02ms
+   10k ivf/4   R@5=0.722  overlap=0.818  p50=0.03ms  p95=0.03ms
+   10k ivf/16  R@5=0.814  overlap=0.948  p50=0.05ms  p95=0.07ms
+   10k ivf/64  R@5=0.834  overlap=0.990  p50=0.14ms  p95=0.17ms
+  100k flat    R@5=0.768  overlap=1.000  p50=4.04ms  p95=4.62ms
+  100k ivf/1   R@5=0.368  overlap=0.431  p50=0.06ms  p95=0.09ms
+  100k ivf/4   R@5=0.580  overlap=0.695  p50=0.07ms  p95=0.09ms
+  100k ivf/16  R@5=0.680  overlap=0.868  p50=0.14ms  p95=0.21ms
+  100k ivf/64  R@5=0.736  overlap=0.962  p50=0.50ms  p95=0.64ms
+    1m flat    R@5=0.644  overlap=1.000  p50=41.56ms  p95=42.81ms
+    1m ivf/1   R@5=0.244  overlap=0.376  p50=0.20ms  p95=0.24ms
+    1m ivf/4   R@5=0.398  overlap=0.625  p50=0.26ms  p95=0.32ms
+    1m ivf/16  R@5=0.518  overlap=0.820  p50=0.56ms  p95=0.72ms
+    1m ivf/64  R@5=0.590  overlap=0.928  p50=1.40ms  p95=1.92ms
+done. Pick DEFAULT_NPROBE in src/wikirag/config.py from this table.
+bench exit 0
