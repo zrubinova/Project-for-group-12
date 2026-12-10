@@ -24,7 +24,7 @@ a bare fact, the answer stays short: the model cannot add what the passages do n
 
 ## Baselines and evaluation (Member 3)
 
-The implementation is on a branch based on Member 2's RAG engine. System A uses
+System A uses
 Phi-3 without passages. System B uses BM25 and imports the same prompt and parser
 as System C. The cosine threshold applies only to C; BM25 scores use another scale.
 
@@ -88,7 +88,7 @@ If PyArrow stalls while importing its S3 support on a local-only machine, also
 set `$env:AWS_EC2_METADATA_DISABLED = "true"` for that PowerShell session.
 This disables automatic EC2 metadata lookup; the project uses local Parquet files.
 
-Validation on 2026-12-08: all four automated tests passed. A balanced 50-question
+Validation: the project now has 13 automated tests, which all passed on 2026-12-09. On 2026-12-08, a balanced 50-question
 test subset (25 answerable, 25 unanswerable) completed for each of A/B/C using the
 100k corpus and IVF for C. All 150 predictions are saved in
 `results/smoke_abc_100k/`; repeating the command produced no duplicate records.
