@@ -9,7 +9,14 @@
 Needs Ollama running with phi3:mini (see WORK_PLAN.md).
 """
 
-import wikirag  # noqa: F401  (must be first: sets the OpenMP fix before faiss/torch load)
+import os
+import sys
+
+if sys.platform == "darwin":
+    # Without this the program can crash silently on a Mac (exit code 139) while searching.
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+
+import wikirag  # noqa: F401  (before faiss/torch load: sets the OpenMP fix)
 
 import argparse
 import sys

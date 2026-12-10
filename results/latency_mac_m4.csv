@@ -1,0 +1,2 @@
+machine,system,questions,median_s,mean_s,p95_s,min_s,max_s,note
+Apple M4 24 GB,C,60,4.01,4.01,4.97,0.09,6.36,"random sample of test questions (seed 42), short answers, program already loaded (as in interactive mode), measured 2026-12-10"
